@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sistema de Control de Sala de Sistemas - Parcial 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen font-sans">
+    <header class="bg-indigo-700 text-white shadow-lg p-5">
+      <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold tracking-tight">
+          💻 Control de Accesos & Álgebra Relacional
+        </h1>
+        <span
+          class="bg-indigo-900 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-indigo-200"
+          >Parcial 2 - BD</span
+        >
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      <section class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <h2 class="text-2xl font-bold text-gray-900">
+          Registro de Entradas y Salidas
+        </h2>
+        <p class="mt-2 text-sm text-gray-500">
+          Usa este panel para registrar nuevas entradas y marcar las salidas de
+          los usuarios actualmente en la sala.
+        </p>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+          <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+            📥 Registrar Entrada
+          </h2>
+          <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-600 uppercase mb-1"
+                >Documento</label
+              >
+              <input
+                type="text"
+                name="documento"
+                required
+                class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-600 uppercase mb-1"
+                >Nombre Completo</label
+              >
+              <input
+                type="text"
+                name="nombre_completo"
+                required
+                class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-600 uppercase mb-1"
+                >Perfil</label
+              >
+              <select
+                name="perfil"
+                required
+                class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm bg-white outline-none"
+              >
+                <option value="" disabled selected>Selecciona un perfil</option>
+                <option value="ESTUDIANTE">Estudiante</option>
+                <option value="PROFESOR">Profesor</option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-600 uppercase mb-1"
+                >Actividad a Realizar</label
+              >
+              <select
+                name="actividad"
+                required
+                class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm bg-white outline-none"
+              >
+                <option value="" disabled selected>
+                  Selecciona una actividad
+                </option>
+                <option value="Programación">Programación</option>
+                <option value="Clase de Programación">
+                  Clase de Programación
+                </option>
+                <option value="Laboratorio de Programación">
+                  Laboratorio de Programación
+                </option>
+                <option value="Taller de Programación">
+                  Taller de Programación
+                </option>
+                <option value="Desarrollo de Proyectos">
+                  Desarrollo de Proyectos
+                </option>
+                <option value="Revisión de Código">Revisión de Código</option>
+                <option value="Libre">Libre</option>
+                <option value="Investigación">Investigación</option>
+                <option value="Estudio">Estudio</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm shadow-md"
+            >
+              Confirmar Ingreso
+            </button>
+          </form>
+        </div>
+
+        <div
+          class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 flex flex-col"
+        >
+          <h2 class="text-lg font-bold text-gray-800 mb-2">
+            📤 Registro de Salida
+          </h2>
+          <p class="text-sm text-gray-500 mb-6">
+            Selecciona al usuario que sale de la sala para registrar su hora de
+            salida.
+          </p>
+          <div class="overflow-x-auto flex-grow">
+            {% if accesos_activos %}
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+              <thead class="bg-gray-50 font-semibold text-gray-600">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Usuario</th>
+                  <th class="px-4 py-2.5 text-left">Perfil</th>
+                  <th class="px-4 py-2.5 text-left">Actividad</th>
+                  <th class="px-4 py-2.5 text-left">Hora Ingreso</th>
+                  <th class="px-4 py-2.5 text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-gray-700 font-medium">
+                {% for registro in accesos_activos %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                  <td class="px-4 py-3">
+                    <span class="font-bold text-gray-900"
+                      >{{ registro.usuario.nombre_completo }}</span
+                    ><br /><span class="text-xs text-gray-400"
+                      >{{ registro.usuario.documento }}</span
+                    >
+                  </td>
+                  <td class="px-4 py-3">
+                    <span
+                      class="px-2 py-0.5 text-xs rounded-full font-bold uppercase tracking-wider {% if registro.usuario.perfil == 'Profesor' %}bg-amber-100 text-amber-800{% else %}bg-purple-100 text-purple-800{% endif %}"
+                      >{{ registro.usuario.perfil }}</span
+                    >
+                  </td>
+                  <td class="px-4 py-3 text-gray-600">
+                    {{ registro.actividad }}
+                  </td>
+                  <td class="px-4 py-3 text-xs text-gray-500">
+                    {{ registro.fecha_ingreso|date:"H:i a" }}
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <a
+                      href="{% url 'registrar_salida' registro.id %}"
+                      class="inline-block bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm transition-colors"
+                    >
+                      Registrar Salida
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <div
+              class="h-full flex flex-col items-center justify-center text-gray-400 py-12 italic border border-dashed rounded-lg"
+            >
+              No hay usuarios ocupando la sala de cómputo en este momento.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-black text-gray-800 mb-6 flex items-center">
+          📊 Resultados de Consultas Relacionales (Filtros)
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            class="bg-white rounded-xl shadow-md border-t-4 border-blue-600 overflow-hidden"
+          >
+            <div class="p-5 bg-blue-50/50 border-b">
+              <h3
+                class="text-blue-800 font-bold text-base flex justify-between items-center"
+              >
+                Programación
+              </h3>
+              <p class="text-xs text-gray-500 mt-1">
+                Usuarios que ingresaron HOY con la actividad "Programación"
+                exacta.
+              </p>
+            </div>
+            <div class="p-5 max-h-72 overflow-y-auto">
+              {% if usuarios_union %}
+              <ul class="space-y-2 text-sm text-gray-700">
+                {% for usuario in usuarios_union %}
+                <li
+                  class="bg-gray-50 p-2 rounded border font-medium flex justify-between items-center"
+                >
+                  <span
+                    >{{ usuario.nombre_completo }}
+                    <span class="text-xs text-gray-400"
+                      >({{ usuario.documento }})</span
+                    ></span
+                  >
+                  <span
+                    class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded"
+                    >{{ usuario.perfil }}</span
+                  >
+                </li>
+                {% endfor %}
+              </ul>
+              {% else %}
+              <p class="text-xs text-gray-400 italic">
+                Sin registros que coincidan.
+              </p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-xl shadow-md border-t-4 border-emerald-600 overflow-hidden"
+          >
+            <div class="p-5 bg-emerald-50/50 border-b">
+              <h3
+                class="text-emerald-800 font-bold text-base flex justify-between items-center"
+              >
+                Relacionado con Programación
+              </h3>
+              <p class="text-xs text-gray-500 mt-1">
+                Usuarios que ingresaron HOY con cualquier actividad relacionada
+                con programación.
+              </p>
+            </div>
+            <div class="p-5 max-h-72 overflow-y-auto">
+              {% if usuarios_interseccion %}
+              <ul class="space-y-2 text-sm text-gray-700">
+                {% for usuario in usuarios_interseccion %}
+                <li
+                  class="bg-gray-50 p-2 rounded border font-medium flex justify-between items-center"
+                >
+                  <span
+                    >{{ usuario.nombre_completo }}
+                    <span class="text-xs text-gray-400"
+                      >({{ usuario.documento }})</span
+                    ></span
+                  >
+                  <span
+                    class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded"
+                    >{{ usuario.perfil }}</span
+                  >
+                </li>
+                {% endfor %}
+              </ul>
+              {% else %}
+              <p class="text-xs text-gray-400 italic">
+                No hay coincidencia (Conjunto vacío).
+              </p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-xl shadow-md border-t-4 border-rose-600 overflow-hidden"
+          >
+            <div class="p-5 bg-rose-50/50 border-b">
+              <h3
+                class="text-rose-800 font-bold text-base flex justify-between items-center"
+              >
+                No programación
+              </h3>
+              <p class="text-xs text-gray-500 mt-1">
+                Usuarios que ingresaron HOY sin actividades de programación.
+              </p>
+            </div>
+            <div class="p-5 max-h-72 overflow-y-auto">
+              {% if usuarios_diferencia %}
+              <ul class="space-y-2 text-sm text-gray-700">
+                {% for usuario in usuarios_diferencia %}
+                <li
+                  class="bg-gray-50 p-2 rounded border font-medium flex justify-between items-center"
+                >
+                  <span
+                    >{{ usuario.nombre_completo }}
+                    <span class="text-xs text-gray-400"
+                      >({{ usuario.documento }})</span
+                    ></span
+                  >
+                  <span
+                    class="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded"
+                    >{{ usuario.perfil }}</span
+                  >
+                </li>
+                {% endfor %}
+              </ul>
+              {% else %}
+              <p class="text-xs text-gray-400 italic">
+                Todos los usuarios ingresaron hoy.
+              </p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+        <div
+          class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6"
+        >
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">
+              📅 Historial de Salidas
+            </h2>
+            <p class="text-sm text-gray-500">
+              Aquí puedes ver la hora de salida registrada para cada usuario.
+            </p>
+          </div>
+          <form method="POST" action="{% url 'borrar_historial_salidas' %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase px-4 py-2 rounded-lg shadow-sm transition-colors"
+            >
+              Borrar historial
+            </button>
+          </form>
+        </div>
+        <div class="overflow-x-auto">
+          {% if accesos_salidas %}
+          <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 font-semibold text-gray-600">
+              <tr>
+                <th class="px-4 py-2.5 text-left">Usuario</th>
+                <th class="px-4 py-2.5 text-left">Actividad</th>
+                <th class="px-4 py-2.5 text-left">Ingreso</th>
+                <th class="px-4 py-2.5 text-left">Salida</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 text-gray-700 font-medium">
+              {% for registro in accesos_salidas %}
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-4 py-3">
+                  <span class="font-bold text-gray-900"
+                    >{{ registro.usuario.nombre_completo }}</span
+                  ><br />
+                  <span class="text-xs text-gray-400"
+                    >{{ registro.usuario.documento }}</span
+                  >
+                </td>
+                <td class="px-4 py-3 text-gray-600">
+                  {{ registro.actividad }}
+                </td>
+                <td class="px-4 py-3 text-xs text-gray-500">
+                  {{ registro.fecha_ingreso|date:"H:i a" }}
+                </td>
+                <td class="px-4 py-3 text-xs text-gray-500">
+                  {{ registro.fecha_salida|date:"H:i a" }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div
+            class="py-12 text-center text-sm text-gray-400 italic border border-dashed rounded-lg"
+          >
+            No hay registros de salida aún.
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
